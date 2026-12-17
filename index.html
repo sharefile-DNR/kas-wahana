@@ -186,7 +186,7 @@ async function muatSetup() {
 async function buatFileBulan(e) {
   const tgl = $('#tgl').value;
   if (!confirm('Buat file keuangan baru untuk bulan ' + tgl.slice(5, 7) + '/' + tgl.slice(0, 4) + '?\n\n' +
-    'File bulan sebelumnya disalin, isian transaksinya dikosongkan, dan saldo akhirnya menjadi saldo awal. ' +
+    'File bulan sebelumnya disalin, lalu isian transaksi dan Saldo Awal dikosongkan. ' +
     'File bulan sebelumnya tidak diubah.')) return;
   e.target.disabled = true;
   e.target.replaceChildren(el('span', { class: 'spin' }), ' Membuat file…');
