@@ -175,9 +175,30 @@ async function muatSetup() {
     if (cekKunci(e)) return;
     setup = null;
     $('#judulFile').textContent = 'File bulan ini tidak ditemukan';
-    $('#pesanGlobal').replaceChildren(el('div', { class: 'err' }, e.message || String(e)));
+    const pesan = e.message || String(e);
+    $('#pesanGlobal').replaceChildren(el('div', { class: 'err' }, pesan),
+      /belum ada/.test(pesan) ? el('button', { class: 'primary', style: 'width:100%', onclick: buatFileBulan },
+        '📄 Buat file bulan ini (salin dari bulan sebelumnya)') : []);
   }
   render();
+}
+
+async function buatFileBulan(e) {
+  const tgl = $('#tgl').value;
+  if (!confirm('Buat file keuangan baru untuk bulan ' + tgl.slice(5, 7) + '/' + tgl.slice(0, 4) + '?\n\n' +
+    'File bulan sebelumnya disalin, isian transaksinya dikosongkan, dan saldo akhirnya menjadi saldo awal. ' +
+    'File bulan sebelumnya tidak diubah.')) return;
+  e.target.disabled = true;
+  e.target.replaceChildren(el('span', { class: 'spin' }), ' Membuat file…');
+  try {
+    const h = await panggil('buatBulanIni', tgl, pin);
+    delete setupCache[tgl.slice(0, 7)];
+    alert((h.dibuat ? 'File dibuat: ' : 'File sudah ada: ') + h.judul);
+  } catch (err) {
+    if (cekKunci(err)) return;
+    alert('Gagal membuat file: ' + (err.message || err));
+  }
+  muatSetup();
 }
 
 // ------------------------------------------------------------ gambar
